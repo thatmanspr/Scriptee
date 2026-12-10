@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scriptee"
+version = "3.0.1"
+description = "Local-first terminal screenplay editor"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+dependencies = ["reportlab>=4,<5", "windows-curses>=2.4; sys_platform == 'win32'"]
+
+[project.scripts]
+scriptee = "cli:main"
+
+[tool.setuptools]
+packages = ["scriptee_fonts"]
+py-modules = ["scriptee", "cli", "app", "breakdown", "config", "command_registry", "draft_review", "document_state", "document_lock", "editor", "editor_history", "editor_renderer", "fdx", "screenplay_buffer", "source_document", "fountain", "history", "history_store", "pdf_export", "pdf_geometry", "platform_support", "production", "recovery", "screens", "stats", "text_format", "ui_helpers", "versions"]
+
+[tool.setuptools.package-data]
+scriptee_fonts = ["*.ttf", "OFL.txt"]

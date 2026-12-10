@@ -1,0 +1,176 @@
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 34%]
+........................................................................ [ 46%]
+........................................................................ [ 57%]
+........................................................................ [ 69%]
+........................................................................ [ 81%]
+........................................................................ [ 92%]
+.............................................                            [100%]
+621 passed in 5.43s
+
+Dev21 reproduction (local archive import, 2026-12-09)
+Arch Linux x86-64, Linux 7.3.7-arch1-1, Python 3.14.10, pytest 9.2.0,
+ReportLab 4.5.1, pypdf 6.21.4.
+python -m venv .venv && .venv/bin/python -m pip install -r requirements-dev.txt .
+scriptee_test_root=$(mktemp -d)
+env HOME="$scriptee_test_root" SCRIPTEE_CONFIG_HOME="$scriptee_test_root/config" .venv/bin/python -m pytest -q
+621 passed in 1.74s (exit 0)
+
+Dev22 regression and smoke checks (same environment)
+Targeted baseline ownership reproducer: 1 failed (exit 1), duplicate element
+received both text and annotation changes.
+Targeted ownership and pagination checks after repair: 7 passed (exit 0).
+Complete suite with isolated HOME and SCRIPTEE_CONFIG_HOME:
+624 passed in 1.56s (exit 0).
+pip install --no-deps ., pip check, installed --version, --check-config,
+offline staged installer, PTY save/reopen for both launchers, compileall,
+bash -n install.sh and git diff --check passed. All 31 PDF page rasters
+matched the dev21 render. Native macOS and Windows were not exercised.
+See docs/development/VERIFICATION.md and BENCHMARKS.md.
+
+Dev23 (same Arch Linux environment)
+Pre-change identity cases: 4 failed (exit 1), with missing live or persisted IDs.
+Complete isolated suite, same invocation as dev22: 630 passed in 1.63s (exit 0).
+.venv/bin/python benchmarks/terminal_benchmark.py "$PWD/.venv/bin/python" "$PWD/scriptee.py"
+PTY exited 0. History benchmark exited 0. See BENCHMARKS.md for samples.
+
+Dev24 (same Arch Linux environment)
+Pre-fix duplicate fidelity checks: 5 failed (exit 1), with the wrong raw
+span preserved on deletion/reorder. Targeted extended suite: 8 passed
+(exit 0), including 60 seeded permutations in one test and a publication
+failure/retry. Full suite: 638 passed in 1.47s (exit 0).
+pip install --no-deps ., pip check, scriptee --version, installed Linux
+PTY lifecycle, compileall, bash -n install.sh and git diff --check passed.
+Final repeat after diff review: 638 passed in 1.60s (exit 0). Rebuilt
+wheel and reran pip check, version check and installed PTY (exit 0).
+
+Dev25 (same Arch Linux environment)
+Before implementation: 4 title-history checks failed, 2 passed.
+After implementation: 646 passed in 1.44s (exit 0), with the same isolated
+pytest command. Linux PTY source launcher workflow and git diff --check
+exited 0. See BENCHMARKS.md for the PTY sample.
+
+Dev26 (same Arch Linux environment)
+Pre-change recovery identity suite: 4 failed (exit 1). Targeted recovery
+and bundle checks initially passed 28 tests. Full isolated suite with
+interrupted-writer coverage: 651 passed in 1.54s (exit 0). Linux PTY
+source launcher workflow and git diff --check exited 0.
+
+Dev27 (same Arch Linux environment)
+Pre-change duplicate scene flag fixture: 4 failed (exit 1).
+Full isolated suite: 661 passed in 1.76s (exit 0). Linux PTY at
+34x110, TERM=xterm-256color, isolated HOME and SCRIPTEE_CONFIG_HOME,
+launched with .venv/bin/python scriptee.py <temporary fixture>. Inputs
+e, :flag 2 Check second, dd, :flags 1, :wq and q resolved the surviving
+heading and saved the expected bytes. Exit 0.
+
+Dev28 (same Arch Linux environment)
+Pre-change typed model suite: 7 failed (exit 1). Full isolated suite:
+668 passed in 2.00s (exit 0). Linux PTY and history benchmark exited 0.
+
+Dev29 (same Arch Linux environment)
+Five pre-change headless cases failed because the CLI modes were absent.
+With the export text check normalized for extractor whitespace, the
+full isolated suite passed 673 tests in 2.01s (exit 0). Wheel install,
+pip check, installed scriptee --stats and --export-pdf, pdfinfo, and
+git diff --check passed.
+
+Dev30 (same Arch Linux environment)
+Physical dialogue continuation regression: failed before implementation
+(exit 1), then passed. Full isolated suite: 674 passed in 2.04s (exit 0).
+.venv/bin/python -m benchmarks.workloads --pdf-dir <empty temporary dir> "$PWD/.venv/bin/python" "$PWD/scriptee.py"
+Feature and formatting export page counts and actual glyph bounds passed.
+89 PDF page rasters matched dev29. Rendering comparison and Linux measured
+budget are documented in BENCHMARKS.md and docs/development/PDF_BASELINE.md.
+
+Dev31 (same Arch Linux environment)
+Pre-change transaction suite: 4 failed (exit 1). Final isolated suite:
+680 passed in 2.25s (exit 0). The feature-length PTY/history/PDF command
+recorded for dev30 also passed with dev31's source launcher.
+
+Dev32 (same Arch Linux environment)
+Pre-change registry configuration cases: 3 failed (exit 1). Full
+isolated suite: 683 passed in 1.93s (exit 0). Real Linux PTY with
+[keybinds] delete_line="dz" and [command_aliases] memo="note" verified
+read-only refusal, unlock, dz:memo take two, :wq, and exact saved
+Fountain bytes. Exit 0. git diff --check passed.
+
+Dev33 (same Arch Linux environment)
+Full isolated suite: 688 passed in 2.56s (exit 0). Installed wheel,
+pip check and scriptee --compare REFERENCE CURRENT passed. Read-only
+Linux PTY showed the expected comparison row, exited normally and
+preserved both files byte for byte. git diff --check passed.
+
+Dev34 (same Arch Linux environment)
+Two success/verification cases failed before the command existed.
+Full isolated suite: 694 passed in 2.22s (exit 0). Real Linux PTY
+confirmed :compare, :restore, undo, redo and :wq, with exact expected
+bytes and the reference intact. git diff --check passed.
+
+Dev35 (same Arch Linux environment)
+Full isolated suite: 698 passed in 2.40s (exit 0). Wheel installation,
+pip check, installed scriptee --breakdown output and git diff --check
+passed.
+
+Dev36 native Linux release validation
+Arch Linux x86-64, Linux 7.3.7-arch1-1, ext4, Python 3.14.10,
+Kitty 0.51.1 (native Wayland session), ordinary UID 1000.
+Full suite with ext4 --basetemp: 698 passed in 3.46s (exit 0).
+Pip installation/upgrade, pip check, both POSIX installation modes,
+three native Kitty lifecycle runs, compileall, bash -n install.sh and
+git diff --check passed. See PORTABILITY.md for exact commands.
+
+Scriptee 3.0.0 RC1 Linux acceptance
+Arch Linux x86-64, kernel 7.3.7-arch1-1, ext4, Kitty 0.51.1.
+Isolated full pytest: 769 passed under CPython 3.11.18 (5.33 s),
+3.12.16 (5.07 s), 3.13.18 (5.30 s), and 3.14.10 (5.20 s).
+Clean wheel, prior-wheel replacement, online shell and offline shell:
+actual Kitty lifecycle passed. Existing config compared byte-for-byte.
+PDF visual checks: 101 legacy rasters matched. The installed candidate
+matched all ten spec rasters. All 41 approval pages rendered at 120 dpi
+and passed bounding-box checks.
+See docs/development/VERIFICATION.md for commands.
+
+Scriptee 3.0.0 RC2 Linux acceptance
+Arch Linux x86-64, kernel 7.3.7-arch1-1, ext4, Kitty 0.51.1.
+Isolated full pytest: 774 passed under CPython 3.11.18 (6.62 s),
+3.12.16 (6.58 s), 3.13.18 (6.60 s), and 3.14.10 (6.15 s).
+The RC1 wheel upgrade and online/offline shell install passed the native
+Kitty lifecycle including lettered insertion, PDF export and recovery.
+All 101 legacy rasters matched. The installed default export matched all
+ten shooting-script rasters. Rendered and checked bounds on all 41
+approval pages and 30 independent reference pages at 120 dpi.
+See docs/development/VERIFICATION.md for commands.
+
+Scriptee 3.0.0 RC3 Linux acceptance
+Arch Linux x86-64, kernel 7.3.7-arch1-1, ext4, Kitty 0.51.1.
+Isolated full pytest: 786 passed under CPython 3.11.18 (9.67 s),
+3.12.16 (9.36 s), 3.13.18 (9.43 s), and 3.14.10 (9.98 s).
+Clean RC3 shell installation, offline shell installation and the RC2
+wheel upgrade passed the Kitty workflow. This included issuing a script
+with a revision baseline, inserting a lettered scene, save failure and
+retry, locked page navigation, changed-pages export, reopen and recovery.
+All 101 custom-profile rasters and 41 approval-package rasters matched.
+The installed default reproduced all ten numbered shooting-script rasters.
+See docs/development/VERIFICATION.md for commands.
+
+Scriptee 3.0.0 RC4 Linux acceptance
+Arch Linux x86-64, kernel 7.3.7-arch1-1, ext4, Kitty 0.51.1.
+Isolated full pytest: 787 passed under CPython 3.11.18 (10.00 s),
+3.12.16 (9.91 s), 3.13.18 (9.91 s), and 3.14.10 (10.15 s).
+The RC3-to-RC4 wheel upgrade and both shell installers passed the Kitty
+workflow, including individual scene unlock and relabeling. The new
+fixture verifies read-only behavior, exact Fountain undo and redo,
+preserved issue and page labels, relocking, and full and sides PDFs.
+All 101 legacy rasters and 41 approval rasters matched.
+
+Scriptee v3 Stable Linux acceptance
+Arch Linux x86-64, kernel 7.3.7-arch1-1, ext4, Kitty 0.51.1.
+Isolated full pytest: 787 passed on each of CPython 3.11.18 (10.03 s),
+3.12.16 (9.81 s), 3.13.18 (9.71 s) and 3.14.10 (10.41 s).
+The RC4-to-3.0.0 wheel upgrade passed pip check and the installed Kitty
+editing, production, save, PDF and killed-process recovery workflow.
+All 101 legacy rasters and 41 approval rasters matched. The installed
+default export also matched all ten shooting-script pages.
+Owner approval recorded on 2026-12-10. Linux acceptance 42/42.
